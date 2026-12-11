@@ -144,8 +144,9 @@ results = runAllTests();
 benchmarkFilters(256, 42);
 ```
 
-- **Static Analysis (`checkcode`):** `0` issues across all project `.m` files; all function declarations match filenames.
+- **Static Analysis (`checkcode`):** `0` issues across all `27` project `.m` files (`startup.m`, `src/`, `examples/`, and `tests/`); all function declarations match filenames.
 - **Automated Tests (`runAllTests()`):** `17 / 17` passed (`10` core algorithm/metric tests in `TestMedicalImageEnhancement` + `7` `matlab.uitest.TestCase` UI/file-loading tests in `TestMedicalImageEnhancerGUI`, covering grayscale/RGB PNG & JPEG, TIFF, BMP, single/multi-frame synthetic DICOM, constant images, invalid parameters, and workspace resets).
+- **MATLAB R2021a Desktop & App Designer Verification (Scripted Automation):** Opened, saved, closed, and reopened `app/MedicalImageEnhancer.mlapp` in MATLAB `R2021a` App Designer, confirming instantiation and persistent connection of all six component callbacks (`chargerButton`, `ResetButton`, `filtrerButton`, `egaliserButton`, `LesfiltresDropDown`, `lestransformationsDropDown`). Scripted Desktop execution (`matlab.uitest.TestCase.forInteractiveUse` with automated selection in the native Windows `uigetfile` dialog) verified loading synthetic `256×256` grayscale PNG images, Gaussian and Median filtering, Linear Contrast Stretch and Adaptive Thresholding transformations, filter/transform dropdown switching, and `Reset Workspace`. *(Automated UI/OS testing; not human-operated manual testing.)*
 - **Selected Synthetic Benchmark Highlights (`256×256` phantom, `seed = 42`):**
   - **Gaussian noise (`24.439` dB / `0.2963` SSIM):** `Wiener` (`34.131` dB / `0.9006` SSIM), `Gaussian` (`31.431` dB / `0.8150` SSIM), `AnisoDiffusion` (`27.683` dB / `0.4899` SSIM).
   - **Salt-and-pepper (`17.255` dB / `0.2685` SSIM):** `Median` (`37.899` dB / `0.9920` SSIM).
@@ -157,7 +158,7 @@ benchmarkFilters(256, 42);
 
 ## 8. Known Limitations & Future Improvements
 
-- **Batch vs. Manual Desktop Verification:** App Designer loading (`loadApp`), `exportapp` rendering, and `matlab.uitest.TestCase` UI interactions were executed in MATLAB `R2021a` `-batch` mode; the OS `uigetfile` modal dialog and manual desktop App Designer canvas editing were not interactively driven by a mouse session.
+- **Automated vs. Human-Operated Manual Testing:** The `17/17` `runAllTests()` suite (including `TestMedicalImageEnhancerGUI` in `-batch`), App Designer save/reopen checks, and the MATLAB `R2021a` Desktop workflow (including the native Windows `uigetfile` file picker) were executed through scripted MATLAB UI and OS dialog automation rather than a human operator manually clicking every control. Human-operated manual testing and live clinical DICOM evaluation were not performed.
 - **File-Picker Metric Scope:** Loading arbitrary raster/DICOM files via `Load Image` has no clean ground truth or ROI masks, so reference `PSNR`/`SSIM` and `CNR` stay `Unavailable` unless passed programmatically or via synthetic examples.
 - **Future Improvements:** Add interactive ROI rectangle/ellipse drawing on `UIAxes` for user-defined `CNR` computation, add an optional "Load Clean Reference" button for phantom evaluation, and support before/after image export.
 

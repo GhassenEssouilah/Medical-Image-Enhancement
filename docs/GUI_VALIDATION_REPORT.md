@@ -18,7 +18,17 @@ Executed under MATLAB `R2021a` `-batch` (`Swing enabled = 1`) using `matlab.uite
 | `testInvalidParametersViaUI` | Negative Gaussian `sigma`, unstable Perona-Malik `dt = 0.50`, and out-of-range threshold sensitivity `1.8` report `LastError` without unhandled exceptions. | **PASS** |
 | `testConstantImageAndResetOnImageSwitch` | Handles constant `0.5` images (`Uniforme` heuristic, `BRISQUE` unavailable); resets downstream axes/state when switching images or pressing `ResetButton`. | **PASS** |
 
-## Scope Boundaries (What Was Not Exercised Interactively)
+## MATLAB R2021a Desktop & File-Picker Verification (Scripted Automation)
 
-- **Interactive `uigetfile` Native OS Picker & Live Desktop App Designer Canvas:** In `-batch` mode (`usejava('desktop') == 0`), the OS `uigetfile` modal dialog (`chargerButton`) and interactive mouse drag inside the MATLAB App Designer IDE window were not opened interactively; file loading logic (`loadMedicalImageFile`) and `.mlapp` structural loading (`appdesigner.internal.application.loadApp`) were both verified programmatically instead.
+Executed in a live MATLAB `R2021a` Desktop session (`desktop('-inuse') == 1`, `usejava('desktop') == 1`) after reconnecting and saving all six component callbacks in App Designer:
+
+- **App Designer Persistence & Callback Wiring:** Opening, saving, closing, and reopening `app/MedicalImageEnhancer.mlapp` in App Designer preserved all six connections (`chargerButton.ButtonPushedFcn -> charger`, `ResetButton.ButtonPushedFcn -> ResetButtonPushed`, `filtrerButton.ButtonPushedFcn -> filtrerButtonPushed`, `egaliserButton.ButtonPushedFcn -> egaliserButtonPushed`, `LesfiltresDropDown.ValueChangedFcn -> LesfiltresDropDownValueChanged`, `lestransformationsDropDown.ValueChangedFcn -> lestransformationsDropDownValueChanged`) on newly instantiated `MedicalImageEnhancer` objects.
+- **Native File Picker & Workflow (`matlab.uitest.TestCase.forInteractiveUse` + Win32 Dialog Automation):**
+  - Clicking **Load Image (.dcm / raster)** (`chargerButton`) opened the native Windows `#32770` `uigetfile` modal (`Select a Medical Image`) and loaded synthetic `256x256` `uint8` grayscale PNG phantoms.
+  - Verified Gaussian filtering, Linear Contrast Stretch transformation, **Reset Workspace** (`ResetButton`), filter/transform dropdown switching (`Median`, `Anisotropic Diffusion`, `Gamma`, `Adaptive Thresholding`), and chained Median + Adaptive Thresholding execution.
+- **Static Analysis & Suite Re-run:** `checkcode` reported `0` issues across all `27` `.m` files and `tests/runAllTests.m` passed `17 / 17` tests.
+
+## Scope Boundaries
+
+- **Automated UI Testing vs. Human-Operated Manual Testing:** Both the `-batch` `matlab.uitest.TestCase` suite and the MATLAB `R2021a` Desktop / `uigetfile` end-to-end checks were driven via scripted UI and OS dialog automation rather than a human operator manually clicking every control with a physical mouse.
 - **Live Clinical DICOM Rendering in Visual Desktop:** Only synthetic test images were rendered through UI tests; clinical datasets remain intentionally excluded from this repository.
