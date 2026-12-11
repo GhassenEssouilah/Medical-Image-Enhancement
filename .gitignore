@@ -1,0 +1,42 @@
+# MATLAB autosaves, backups & codegen
+*.asv
+*.m~
+*.tmp
+*.bak
+*.log
+*.mex*
+*.slxc
+slprj/
+codegen/
+
+# Internal staging backups (never commit)
+_backup_*/
+
+# Clinical datasets, DICOMs & large private binary media
+database/
+*.dcm
+*.nii
+*.nii.gz
+*.mha
+*.mhd
+*.pptx
+
+# Temporary test outputs & local configuration / secrets
+tmp/
+temp/
+.env
+.env.*
+secrets.*
+*.local.*
+
+# Editor & IDE metadata
+.vscode/
+.idea/
+*.swp
+
+# Operating system metadata
+Thumbs.db
+ehthumbs.db
+.DS_Store
+Desktop.ini
+desktop.ini
